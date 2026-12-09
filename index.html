@@ -13,6 +13,7 @@
 <main>
 <p class="label">Christmas word randomizer</p>
 <h1 id="word" aria-live="polite"></h1>
+<p id="category" class="label" aria-live="polite"></p>
 <p id="progress" role="status"></p>
 <div class="buttons"><button id="next" type="button">Next</button><button id="reset" class="secondary" type="button">Reset</button></div>
 </main>
@@ -28,7 +29,7 @@ const words=[
 const storageKey='christmas-randomizer-v1';
 let shown=[];
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(saved)&&saved.every(w=>words.includes(w))&&new Set(saved).size===saved.length)shown=saved;}catch{}
-function render(){document.querySelector('#word').textContent=shown.at(-1)||'';document.querySelector('#progress').textContent=shown.length===words.length?'All words shown. Reset to start again.':`${shown.length} of ${words.length} words shown`;document.querySelector('#next').disabled=shown.length===words.length;}
+function render(){document.querySelector('#word').textContent=shown.at(-1)||'';const wordIndex=words.indexOf(shown.at(-1));document.querySelector('#category').textContent=wordIndex<0?'':wordIndex<8?'Christmas Movies':wordIndex<14?'Christmas Food':'Christmas Songs';document.querySelector('#progress').textContent=shown.length===words.length?'All words shown. Reset to start again.':`${shown.length} of ${words.length} words shown`;document.querySelector('#next').disabled=shown.length===words.length;}
 function next(){const remaining=words.filter(w=>!shown.includes(w));if(!remaining.length)return;shown.push(remaining[Math.floor(Math.random()*remaining.length)]);try{localStorage.setItem(storageKey,JSON.stringify(shown));}catch{}render();}
 document.querySelector('#next').addEventListener('click',next);
 document.querySelector('#reset').addEventListener('click',()=>{shown=[];next();});
