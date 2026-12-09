@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123e36">
+<title>Christmas Word Randomizer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#123e36;color:#fff;font-family:system-ui,sans-serif;padding:24px}main{width:min(100%,800px);text-align:center}.label{font-size:1rem;letter-spacing:.13em;text-transform:uppercase;color:#c5dacd}h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.5rem,8vw,5rem);line-height:1.15;min-height:3.5em;display:grid;place-items:center;margin:32px 0;overflow-wrap:anywhere}#progress{color:#c5dacd;margin:24px 0}.buttons{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}button{font:inherit;font-weight:650;font-size:1.125rem;border:0;border-radius:12px;min-width:140px;min-height:56px;padding:16px 28px;cursor:pointer;background:#f2d88a;color:#26392d}button.secondary{background:transparent;border:1px solid #91b5a5;color:white}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid white;outline-offset:5px}
+</style>
+</head>
+<body>
+<main>
+<p class="label">Christmas word randomizer</p>
+<h1 id="word" aria-live="polite"></h1>
+<p id="progress" role="status"></p>
+<div class="buttons"><button id="next" type="button">Next</button><button id="reset" class="secondary" type="button">Reset</button></div>
+</main>
+<script>
+const words=[
+'Home Alone','Die Hard','The Snowman','Polar Express','Love Actually',
+'The Nightmare Before Christmas','How the Grinch Stole Christmas','Gremlins',
+'Roast Turkey','Mulled Wine','Stollen','Panettone','Christmas Pudding','Mince Pies',
+'All I Want for Christmas Is You','12 Days of Christmas','O Little Town of Bethlehem',
+'Rockin Around the Christmas Tree','Fairytale of New York','Silent Night',
+'Driving Home for Christmas','Last Christmas'
+];
+const storageKey='christmas-randomizer-v1';
+let shown=[];
+try{const saved=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(saved)&&saved.every(w=>words.includes(w))&&new Set(saved).size===saved.length)shown=saved;}catch{}
+function render(){document.querySelector('#word').textContent=shown.at(-1)||'';document.querySelector('#progress').textContent=shown.length===words.length?'All words shown. Reset to start again.':`${shown.length} of ${words.length} words shown`;document.querySelector('#next').disabled=shown.length===words.length;}
+function next(){const remaining=words.filter(w=>!shown.includes(w));if(!remaining.length)return;shown.push(remaining[Math.floor(Math.random()*remaining.length)]);try{localStorage.setItem(storageKey,JSON.stringify(shown));}catch{}render();}
+document.querySelector('#next').addEventListener('click',next);
+document.querySelector('#reset').addEventListener('click',()=>{shown=[];next();});
+if(shown.length)render();else next();
+</script>
+</body>
+</html>
